@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1719" height="443" viewBox="0 0 1719 443" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#fff" stroke="#000"/></marker><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#000"/></marker><marker id="dia" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#000"/></marker></defs>
+<polyline points="533,111.5 856,111.5" fill="none" stroke="#000" marker-start="url(#dia)"/>
+<text x="698.5" y="107.5" font-size="10">1</text>
+<polyline points="620.0,300 620.0,203 1059.0,203 1059.0,163" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="1050.0,300 1050.0,203 1059.0,203 1059.0,163" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="1489.5,300 1489.5,203 1059.0,203 1059.0,163" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="140,264 140,214" fill="none" stroke="#000" stroke-dasharray="2 3"/>
+<rect x="20" y="40" width="513" height="174" fill="#fff" stroke="#000"/>
+<text x="276.5" y="57" text-anchor="middle" font-size="12" font-weight="bold">CentroReparto</text>
+<line x1="20" y1="66" x2="533" y2="66" stroke="#000"/>
+<text x="26" y="78.5" font-size="11">- estrategia: EstrategiaAsignacion</text>
+<line x1="20" y1="87.0" x2="533" y2="87.0" stroke="#000"/>
+<text x="26" y="103.5" font-size="11">+ CentroReparto()</text>
+<text x="26" y="120.5" font-size="11">+ CentroReparto(e: EstrategiaAsignacion)</text>
+<text x="26" y="137.5" font-size="11">+ getEstrategia(): EstrategiaAsignacion</text>
+<text x="26" y="154.5" font-size="11">+ setEstrategia(e: EstrategiaAsignacion): void</text>
+<text x="26" y="171.5" font-size="11">+ asignarPaquete(destino: ElementoLocker, codigo: String, t: Tamano): Casillero</text>
+<text x="26" y="188.5" font-size="11">+ asignarPaquete(destino: ElementoLocker, envio: Envio): Casillero</text>
+<text x="26" y="205.5" font-size="11">+ porcentajeOcupacion(e: ElementoLocker): double</text>
+<rect x="856" y="60" width="406" height="103" fill="#fff" stroke="#000"/>
+<text x="1059.0" y="77" text-anchor="middle" font-size="11">«interface»</text>
+<text x="1059.0" y="91" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic">EstrategiaAsignacion</text>
+<line x1="856" y1="100" x2="1262" y2="100" stroke="#000"/>
+<line x1="856" y1="121.0" x2="1262" y2="121.0" stroke="#000"/>
+<text x="862" y="137.5" font-size="11" font-style="italic">+ elegirCasillero(zona: ElementoLocker, t: Tamano): Casillero</text>
+<text x="862" y="154.5" font-size="11" font-style="italic">+ getNombre(): String</text>
+<rect x="420" y="300" width="400" height="89" fill="#fff" stroke="#000"/>
+<text x="620.0" y="317" text-anchor="middle" font-size="12" font-weight="bold">AsignacionPrimerLibre</text>
+<line x1="420" y1="326" x2="820" y2="326" stroke="#000"/>
+<line x1="420" y1="347.0" x2="820" y2="347.0" stroke="#000"/>
+<text x="426" y="363.5" font-size="11">+ elegirCasillero(zona: ElementoLocker, t: Tamano): Casillero</text>
+<text x="426" y="380.5" font-size="11">+ getNombre(): String</text>
+<rect x="850" y="300" width="400" height="89" fill="#fff" stroke="#000"/>
+<text x="1050.0" y="317" text-anchor="middle" font-size="12" font-weight="bold">AsignacionTamanoSuperior</text>
+<line x1="850" y1="326" x2="1250" y2="326" stroke="#000"/>
+<line x1="850" y1="347.0" x2="1250" y2="347.0" stroke="#000"/>
+<text x="856" y="363.5" font-size="11">+ elegirCasillero(zona: ElementoLocker, t: Tamano): Casillero</text>
+<text x="856" y="380.5" font-size="11">+ getNombre(): String</text>
+<rect x="1280" y="300" width="419" height="123" fill="#fff" stroke="#000"/>
+<text x="1489.5" y="317" text-anchor="middle" font-size="12" font-weight="bold">AsignacionEquilibrada</text>
+<line x1="1280" y1="326" x2="1699" y2="326" stroke="#000"/>
+<line x1="1280" y1="347.0" x2="1699" y2="347.0" stroke="#000"/>
+<text x="1286" y="363.5" font-size="11">+ elegirCasillero(zona: ElementoLocker, t: Tamano): Casillero</text>
+<text x="1286" y="380.5" font-size="11">+ getNombre(): String</text>
+<text x="1286" y="397.5" font-size="11">- taquillaDe(c: Casillero, zona: ElementoLocker): ElementoLocker</text>
+<text x="1286" y="414.5" font-size="11">- ocupacion(e: ElementoLocker): double</text>
+<path d="M20,264 L366,264 L380,278 L380,328 L20,328 z M366,264 L366,278 L380,278" fill="#fff" stroke="#000"/>
+<text x="28" y="286.0" font-size="11" font-family="Courier New, monospace" xml:space="preserve">casillero = estrategia.elegirCasillero(destino, t)</text>
+<text x="28" y="300.0" font-size="11" font-family="Courier New, monospace" xml:space="preserve">if (casillero != null)</text>
+<text x="28" y="314.0" font-size="11" font-family="Courier New, monospace" xml:space="preserve">    casillero.depositar(codigo)</text>
+</svg>

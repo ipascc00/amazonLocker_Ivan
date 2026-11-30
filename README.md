@@ -12,11 +12,17 @@ tiene su paquete de código con tests unitarios.
 | 4 | [Composite](#composite) | `amazonlocker.composite` |
 | 7 | [Builder](#builder)     | `amazonlocker.builder` |
 | 8 | [Observer](#observer)   | `amazonlocker.observer` |
+| 9 | [Strategy](#strategy)   | `amazonlocker.strategy` |
+| 10 | [Decorator](#decorator) | `amazonlocker.decorator` |
 
 ```
 DirectorLocker + LockerBuilder  ──construye──▶  árbol Composite (Red > Taquilla > Columna > Casillero)
                                                         │
                                   Observer ◀──avisa─────┘
+                                                        ▲
+CentroReparto ──estrategia (Strategy)──elige casillero──┘
+      ▲
+      └── Envio decorado (Decorator): seguro, custodia ampliada, SMS
 ```
 
 Los diagramas de clases están en `etc/` (`.drawio`, editables con
@@ -230,15 +236,154 @@ sequenceDiagram
 
 ---
 
+## Strategy
+
+### Problema
+
+Cuando llega un paquete, el centro de reparto tiene que decidir **en qué
+casillero** dejarlo, y no siempre interesa el mismo criterio: lo más rápido es
+coger el primer casillero libre; si la taquilla está casi llena conviene usar
+un casillero más grande antes que rechazar el paquete; y en una red con varias
+taquillas interesa repartir la carga para que no se llene siempre la primera.
+
+Meter todos los criterios en `CentroReparto` con `if`/`switch` lo haría crecer
+con cada nuevo criterio. Con *Strategy*, cada algoritmo va en su propia clase
+con una interfaz común y el centro se configura con uno de ellos (y puede
+cambiarlo en tiempo de ejecución).
+
+### Diagrama de clases
+
+![Diagrama de clases del patrón Strategy](etc/images/strategy.png)
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **Strategy** | `EstrategiaAsignacion` (interfaz) |
+| **ConcreteStrategy** | `AsignacionPrimerLibre`, `AsignacionTamanoSuperior` y `AsignacionEquilibrada` |
+| **Context** | `CentroReparto` |
+
+### Decisiones
+
+- **Comunicación context-strategy:** el contexto pasa a la estrategia los
+  datos que necesita (`zona` y `tamano`) en cada llamada, así las
+  estrategias no tienen estado y se pueden compartir entre centros.
+- **La estrategia solo decide:** `elegirCasillero()` devuelve el casillero
+  pero no deposita el paquete; depositarlo (y por tanto notificar a los
+  observadores) sigue siendo cosa del contexto.
+- **Estrategia por defecto:** `new CentroReparto()` usa `AsignacionPrimerLibre`,
+  que es el comportamiento que tenía antes, así que el código existente no
+  cambia. Con `setEstrategia()` se cambia en tiempo de ejecución.
+- **Datos encapsulados:** `AsignacionEquilibrada` calcula la ocupación de cada
+  taquilla, algo que el centro no necesita conocer.
+
+### Diagrama de secuencia: asignar con la estrategia equilibrada
+
+```mermaid
+sequenceDiagram
+    participant Cl as Cliente
+    participant CR as CentroReparto
+    participant E as AsignacionEquilibrada
+    participant R as RedLockers
+    participant C as Casillero T2-A1
+
+    Cl->>CR: setEstrategia(new AsignacionEquilibrada())
+    Cl->>CR: asignarPaquete(red, "PKG-002", PEQUENO)
+    CR->>E: elegirCasillero(red, PEQUENO)
+    E->>R: createCasilleroIterator()
+    Note over E: elige el casillero libre de<br/>la taquilla menos ocupada
+    E-->>CR: T2-A1
+    CR->>C: depositar("PKG-002")
+    CR-->>Cl: T2-A1
+```
+
+---
+
+## Decorator
+
+### Problema
+
+Al enviar un paquete a un locker el cliente puede contratar servicios extra:
+**seguro**, **custodia ampliada** (más días en el casillero) y **aviso por
+SMS**. Cada uno cambia el precio, la descripción o los días de custodia, y se
+pueden combinar libremente. Con herencia harían falta subclases para todas las
+combinaciones (`EnvioConSeguroYSms`, `EnvioConSeguroYCustodia`...).
+
+Con *Decorator*, cada servicio es un objeto que envuelve al envío, tiene su
+misma interfaz y añade su parte antes o después de delegar en él. Los
+servicios se añaden en tiempo de ejecución y se pueden apilar.
+
+### Diagrama de clases
+
+![Diagrama de clases del patrón Decorator](etc/images/decorator.png)
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **Component** | `Envio` (interfaz) |
+| **ConcreteComponent** | `EnvioBasico` |
+| **Decorator** | `EnvioDecorator` (abstracta) |
+| **ConcreteDecorator** | `SeguroDecorator`, `CustodiaAmpliadaDecorator` y `AvisoSmsDecorator` |
+
+### Decisiones
+
+- **Interfaz sencilla:** `Envio` solo tiene cinco consultas, así que los
+  decoradores son pequeños.
+- **Delegación por defecto:** `EnvioDecorator` reenvía todas las operaciones
+  al envío decorado; cada decorador concreto solo sobrescribe lo que cambia.
+- **Estado y comportamiento añadidos:** `SeguroDecorator` añade estado
+  (`valorDeclarado`) y `AvisoSmsDecorator` un método nuevo (`generarSms()`).
+- **Transparencia para el cliente:** `CentroReparto.asignarPaquete(zona, envio)`
+  recibe un `Envio` y no sabe qué extras lleva.
+- **El decorador no es el componente:** el envío original no cambia. Por eso
+  `generarSms()` debe llamarse sobre el decorador más externo para que vea
+  todos los días de custodia.
+
+### Strategy vs. Decorator
+
+Los dos cambian el comportamiento sin herencia, pero de forma distinta:
+*Strategy* cambia **las tripas** de un objeto (el centro sigue siendo el mismo
+y le cambiamos el algoritmo), mientras que *Decorator* cambia **la piel**
+(envuelve al objeto desde fuera y este no sabe que está decorado). Con
+Strategy se elige *un* algoritmo; con Decorator se *apilan* varios añadidos.
+
+### Diagrama de secuencia: coste de un envío decorado
+
+`AvisoSms(CustodiaAmpliada(Seguro(EnvioBasico)))`: la llamada baja por la
+cadena y cada decorador suma su parte al volver.
+
+```mermaid
+sequenceDiagram
+    participant Cl as Cliente
+    participant S as AvisoSmsDecorator
+    participant C as CustodiaAmpliadaDecorator
+    participant Sg as SeguroDecorator
+    participant B as EnvioBasico
+
+    Cl->>S: getCoste()
+    S->>C: getCoste()
+    C->>Sg: getCoste()
+    Sg->>B: getCoste()
+    B-->>Sg: 2,50
+    Sg-->>C: 2,50 + 3,00 (seguro)
+    C-->>S: 5,50 + 2,00 (4 días)
+    S-->>Cl: 7,50 + 0,25 (SMS) = 7,75
+```
+
+---
+
 ## Estructura
 
 ```
 pom.xml
 etc/                       diagramas UML (.drawio) y sus imágenes (etc/images)
 src/main/java/amazonlocker/
-├── composite/             Composite (+ CentroReparto)
+├── composite/             Composite (+ CentroReparto, Context del Strategy)
 ├── builder/               LockerBuilder, Director, ConcreteBuilders, PlanoInstalacion
 ├── observer/              Subject, Observer y observadores concretos
+├── strategy/              EstrategiaAsignacion y estrategias concretas
+├── decorator/             Envio, EnvioBasico y decoradores
 └── Main.java              demo de todos los patrones juntos
 src/test/java/amazonlocker/   tests JUnit 5
 ```
