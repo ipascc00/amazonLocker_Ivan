@@ -1,5 +1,6 @@
 package amazonlocker.composite;
 
+import amazonlocker.decorator.Envio;
 import amazonlocker.iterator.Iterator;
 import amazonlocker.strategy.AsignacionPrimerLibre;
 import amazonlocker.strategy.EstrategiaAsignacion;
@@ -54,6 +55,14 @@ public class CentroReparto {
             casillero.depositar(codigoPaquete);
         }
         return casillero;
+    }
+
+    /**
+     * Asigna un envío (decorado o no, patrón Decorator): el centro solo usa
+     * la interfaz {@link Envio}, sin saber qué servicios extra lleva.
+     */
+    public Casillero asignarPaquete(ElementoLocker destino, Envio envio) {
+        return asignarPaquete(destino, envio.getCodigo(), envio.getTamano());
     }
 
     /** Porcentaje de ocupación de cualquier elemento del locker. */
