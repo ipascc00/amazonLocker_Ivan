@@ -70,34 +70,6 @@ class EstrategiaAsignacionTest {
         assertNull(new AsignacionPrimerLibre().elegirCasillero(columna, Tamano.PEQUENO));
     }
 
-    // ---------------- Tamaño superior ----------------
-
-    @Test
-    void tamanoSuperiorPrefiereElTamanoExacto() {
-        assertEquals("T1-A1", new AsignacionTamanoSuperior().elegirCasillero(red, Tamano.PEQUENO).getId());
-    }
-
-    @Test
-    void tamanoSuperiorSubeDeTamanoSiNoHayHueco() {
-        Columna columna = new Columna("Col");
-        Casillero p1 = new Casillero("P1", Tamano.PEQUENO);
-        Casillero g1 = new Casillero("G1", Tamano.GRANDE);
-        columna.add(p1);
-        columna.add(g1);
-        p1.depositar("X");
-
-        EstrategiaAsignacion estrategia = new AsignacionTamanoSuperior();
-        assertSame(g1, estrategia.elegirCasillero(columna, Tamano.PEQUENO));
-        assertSame(g1, estrategia.elegirCasillero(columna, Tamano.MEDIANO));
-    }
-
-    @Test
-    void tamanoSuperiorNuncaBajaDeTamano() {
-        Columna columna = new Columna("Col");
-        columna.add(new Casillero("P1", Tamano.PEQUENO));
-        assertNull(new AsignacionTamanoSuperior().elegirCasillero(columna, Tamano.GRANDE));
-    }
-
     // ---------------- Equilibrada ----------------
 
     @Test

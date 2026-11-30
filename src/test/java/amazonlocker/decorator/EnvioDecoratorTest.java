@@ -47,16 +47,6 @@ class EnvioDecoratorTest {
     }
 
     @Test
-    void custodiaAmpliadaSumaDiasYCoste() {
-        Envio envio = new CustodiaAmpliadaDecorator(new EnvioBasico("P1", Tamano.GRANDE), 4);
-        assertEquals(7, envio.getDiasCustodia());
-        assertEquals(3.50 + 2.00, envio.getCoste(), DELTA);
-        assertEquals("Envío P1 (GRANDE) + 4 días más de custodia", envio.getDescripcion());
-        assertThrows(IllegalArgumentException.class,
-                () -> new CustodiaAmpliadaDecorator(new EnvioBasico("P1", Tamano.GRANDE), 0));
-    }
-
-    @Test
     void avisoSmsAnadeComportamiento() {
         AvisoSmsDecorator sms = new AvisoSmsDecorator(new EnvioBasico("P1", Tamano.MEDIANO), "600123456");
         assertEquals(2.75, sms.getCoste(), DELTA);
@@ -77,13 +67,12 @@ class EnvioDecoratorTest {
     void losDecoradoresSeEncadenanYAcumulan() {
         Envio envio = new EnvioBasico("P1", Tamano.MEDIANO);          // 2.50, 3 días
         envio = new SeguroDecorator(envio, 100);                       // +2.00
-        envio = new CustodiaAmpliadaDecorator(envio, 2);               // +1.00, +2 días
         envio = new AvisoSmsDecorator(envio, "600123456");             // +0.25
 
-        assertEquals(5.75, envio.getCoste(), DELTA);
-        assertEquals(5, envio.getDiasCustodia());
+        assertEquals(4.75, envio.getCoste(), DELTA);
+        assertEquals(3, envio.getDiasCustodia());
         assertEquals("Envío P1 (MEDIANO)" + String.format(" + seguro (%.2f €)", 100.0)
-                + " + 2 días más de custodia + aviso SMS", envio.getDescripcion());
+                + " + aviso SMS", envio.getDescripcion());
         // el código y el tamaño llegan intactos desde el componente
         assertEquals("P1", envio.getCodigo());
         assertEquals(Tamano.MEDIANO, envio.getTamano());
@@ -91,9 +80,9 @@ class EnvioDecoratorTest {
 
     @Test
     void elMismoDecoradorSePuedeAplicarDosVeces() {
-        Envio envio = new CustodiaAmpliadaDecorator(
-                new CustodiaAmpliadaDecorator(new EnvioBasico("P1", Tamano.PEQUENO), 1), 2);
-        assertEquals(6, envio.getDiasCustodia());
+        Envio envio = new SeguroDecorator(
+                new SeguroDecorator(new EnvioBasico("P1", Tamano.PEQUENO), 100), 200);
+        assertEquals(1.50 + 2.00 + 4.00, envio.getCoste(), DELTA);
     }
 
     @Test

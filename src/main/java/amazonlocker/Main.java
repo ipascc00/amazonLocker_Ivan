@@ -11,14 +11,12 @@ import amazonlocker.composite.Taquilla;
 import amazonlocker.observer.AlertaOcupacion;
 import amazonlocker.observer.IndicadorLuz;
 import amazonlocker.decorator.AvisoSmsDecorator;
-import amazonlocker.decorator.CustodiaAmpliadaDecorator;
 import amazonlocker.decorator.Envio;
 import amazonlocker.decorator.EnvioBasico;
 import amazonlocker.decorator.SeguroDecorator;
 import amazonlocker.observer.PantallaTaquilla;
 import amazonlocker.strategy.AsignacionEquilibrada;
 import amazonlocker.strategy.AsignacionPrimerLibre;
-import amazonlocker.strategy.AsignacionTamanoSuperior;
 import amazonlocker.strategy.EstrategiaAsignacion;
 
 /**
@@ -101,26 +99,14 @@ public class Main {
             System.out.println();
         }
 
-        reparto.asignarPaquete(ponferrada, "PKG-P" + n++, Tamano.PEQUENO);
-        reparto.asignarPaquete(ponferrada, "PKG-P" + n++, Tamano.PEQUENO);
-        System.out.println("\nYa están ocupados los 8 casilleros PEQUENO de la red y llega otro paquete PEQUENO:");
-        reparto.setEstrategia(new AsignacionPrimerLibre());
-        System.out.println("   \"Primer libre\"    -> " + reparto.asignarPaquete(ponferrada, "PKG-P9", Tamano.PEQUENO)
-                + " (se rechaza)");
-        reparto.setEstrategia(new AsignacionTamanoSuperior());
-        System.out.println("   \"Tamaño superior\" -> "
-                + reparto.asignarPaquete(ponferrada, "PKG-P9", Tamano.PEQUENO).getRuta() + " (usa un MEDIANO)");
-
         // ---- Decorator: servicios extra añadidos a un envío en tiempo de ejecución ----
         System.out.println("\n===== DECORATOR =====");
         Envio envio = new EnvioBasico("PKG-100", Tamano.MEDIANO);
-        System.out.printf("%-82s %5.2f €  %d días%n", envio.getDescripcion(), envio.getCoste(), envio.getDiasCustodia());
+        System.out.printf("%-56s %5.2f €  %d días%n", envio.getDescripcion(), envio.getCoste(), envio.getDiasCustodia());
         envio = new SeguroDecorator(envio, 150);
-        System.out.printf("%-82s %5.2f €  %d días%n", envio.getDescripcion(), envio.getCoste(), envio.getDiasCustodia());
-        envio = new CustodiaAmpliadaDecorator(envio, 4);
-        System.out.printf("%-82s %5.2f €  %d días%n", envio.getDescripcion(), envio.getCoste(), envio.getDiasCustodia());
+        System.out.printf("%-56s %5.2f €  %d días%n", envio.getDescripcion(), envio.getCoste(), envio.getDiasCustodia());
         AvisoSmsDecorator conSms = new AvisoSmsDecorator(envio, "600123456");
-        System.out.printf("%-82s %5.2f €  %d días%n", conSms.getDescripcion(), conSms.getCoste(), conSms.getDiasCustodia());
+        System.out.printf("%-56s %5.2f €  %d días%n", conSms.getDescripcion(), conSms.getCoste(), conSms.getDiasCustodia());
 
         System.out.println("\nEl centro asigna el envío decorado sin saber qué extras lleva:");
         Casillero destino = reparto.asignarPaquete(ponferrada, conSms);

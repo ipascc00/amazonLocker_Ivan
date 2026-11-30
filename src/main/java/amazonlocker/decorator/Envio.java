@@ -6,7 +6,7 @@ import amazonlocker.composite.Tamano;
  * Rol COMPONENT del patrón Decorator.
  *
  * Interfaz sencilla de un envío a un Amazon Locker. Tanto el envío básico
- * como los servicios extra (seguro, custodia ampliada, aviso por SMS)
+ * como los servicios extra (seguro y aviso por SMS)
  * la implementan, así el centro de reparto trata igual un envío decorado
  * que uno sin decorar.
  */

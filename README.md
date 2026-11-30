@@ -22,7 +22,7 @@ DirectorLocker + LockerBuilder  ──construye──▶  árbol Composite (Red 
                                                         ▲
 CentroReparto ──estrategia (Strategy)──elige casillero──┘
       ▲
-      └── Envio decorado (Decorator): seguro, custodia ampliada, SMS
+      └── Envio decorado (Decorator): seguro y aviso por SMS
 ```
 
 Los diagramas de clases están en `etc/` (`.drawio`, editables con
@@ -260,7 +260,7 @@ cambiarlo en tiempo de ejecución).
 | Rol | Clase |
 |---|---|
 | **Strategy** | `EstrategiaAsignacion` (interfaz) |
-| **ConcreteStrategy** | `AsignacionPrimerLibre`, `AsignacionTamanoSuperior` y `AsignacionEquilibrada` |
+| **ConcreteStrategy** | `AsignacionPrimerLibre` y `AsignacionEquilibrada` |
 | **Context** | `CentroReparto` |
 
 ### Decisiones
@@ -304,10 +304,9 @@ sequenceDiagram
 ### Problema
 
 Al enviar un paquete a un locker el cliente puede contratar servicios extra:
-**seguro**, **custodia ampliada** (más días en el casillero) y **aviso por
-SMS**. Cada uno cambia el precio, la descripción o los días de custodia, y se
-pueden combinar libremente. Con herencia harían falta subclases para todas las
-combinaciones (`EnvioConSeguroYSms`, `EnvioConSeguroYCustodia`...).
+**seguro** y **aviso por SMS**. Cada uno cambia el precio y la descripción,
+y se pueden combinar libremente. Con herencia harían falta subclases para
+todas las combinaciones (`EnvioConSeguro`, `EnvioConSms`, `EnvioConSeguroYSms`...).
 
 Con *Decorator*, cada servicio es un objeto que envuelve al envío, tiene su
 misma interfaz y añade su parte antes o después de delegar en él. Los
@@ -324,7 +323,7 @@ servicios se añaden en tiempo de ejecución y se pueden apilar.
 | **Component** | `Envio` (interfaz) |
 | **ConcreteComponent** | `EnvioBasico` |
 | **Decorator** | `EnvioDecorator` (abstracta) |
-| **ConcreteDecorator** | `SeguroDecorator`, `CustodiaAmpliadaDecorator` y `AvisoSmsDecorator` |
+| **ConcreteDecorator** | `SeguroDecorator` y `AvisoSmsDecorator` |
 
 ### Decisiones
 
@@ -337,8 +336,8 @@ servicios se añaden en tiempo de ejecución y se pueden apilar.
 - **Transparencia para el cliente:** `CentroReparto.asignarPaquete(zona, envio)`
   recibe un `Envio` y no sabe qué extras lleva.
 - **El decorador no es el componente:** el envío original no cambia. Por eso
-  `generarSms()` debe llamarse sobre el decorador más externo para que vea
-  todos los días de custodia.
+  hay que usar siempre el decorador más externo, que es el que suma todos
+  los extras.
 
 ### Strategy vs. Decorator
 
@@ -350,25 +349,22 @@ Strategy se elige *un* algoritmo; con Decorator se *apilan* varios añadidos.
 
 ### Diagrama de secuencia: coste de un envío decorado
 
-`AvisoSms(CustodiaAmpliada(Seguro(EnvioBasico)))`: la llamada baja por la
-cadena y cada decorador suma su parte al volver.
+`AvisoSms(Seguro(EnvioBasico))`: la llamada baja por la cadena y cada
+decorador suma su parte al volver.
 
 ```mermaid
 sequenceDiagram
     participant Cl as Cliente
     participant S as AvisoSmsDecorator
-    participant C as CustodiaAmpliadaDecorator
     participant Sg as SeguroDecorator
     participant B as EnvioBasico
 
     Cl->>S: getCoste()
-    S->>C: getCoste()
-    C->>Sg: getCoste()
+    S->>Sg: getCoste()
     Sg->>B: getCoste()
     B-->>Sg: 2,50
-    Sg-->>C: 2,50 + 3,00 (seguro)
-    C-->>S: 5,50 + 2,00 (4 días)
-    S-->>Cl: 7,50 + 0,25 (SMS) = 7,75
+    Sg-->>S: 2,50 + 3,00 (seguro)
+    S-->>Cl: 5,50 + 0,25 (SMS) = 5,75
 ```
 
 ---
