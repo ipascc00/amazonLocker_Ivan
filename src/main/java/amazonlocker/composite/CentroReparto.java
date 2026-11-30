@@ -1,6 +1,8 @@
 package amazonlocker.composite;
 
 import amazonlocker.iterator.Iterator;
+import amazonlocker.strategy.AsignacionPrimerLibre;
+import amazonlocker.strategy.EstrategiaAsignacion;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,17 +13,43 @@ import java.util.List;
  * El centro de reparto asigna paquetes a casilleros y localiza los paquetes
  * que hay que recoger. Trabaja siempre con {@link ElementoLocker}, sin saber
  * si recibe una red entera, una taquilla, una columna o un único casillero.
+ *
+ * También es el CONTEXT del patrón Strategy: está configurado con una
+ * {@link EstrategiaAsignacion} que decide en qué casillero va cada paquete,
+ * y se puede cambiar en tiempo de ejecución con {@link #setEstrategia}.
  */
 public class CentroReparto {
 
+    private EstrategiaAsignacion estrategia;
+
+    /** Por defecto usa la estrategia {@link AsignacionPrimerLibre}. */
+    public CentroReparto() {
+        this(new AsignacionPrimerLibre());
+    }
+
+    public CentroReparto(EstrategiaAsignacion estrategia) {
+        setEstrategia(estrategia);
+    }
+
+    public EstrategiaAsignacion getEstrategia() {
+        return estrategia;
+    }
+
+    public void setEstrategia(EstrategiaAsignacion estrategia) {
+        if (estrategia == null) {
+            throw new IllegalArgumentException("La estrategia no puede ser nula");
+        }
+        this.estrategia = estrategia;
+    }
+
     /**
-     * Asigna un paquete a un casillero libre del tamaño indicado dentro de
-     * {@code destino}.
+     * Asigna un paquete a un casillero libre dentro de {@code destino}. Qué
+     * casillero se elige lo decide la estrategia: {@code estrategia.elegirCasillero()}.
      *
      * @return el casillero asignado o {@code null} si no hay hueco
      */
     public Casillero asignarPaquete(ElementoLocker destino, String codigoPaquete, Tamano tamano) {
-        Casillero casillero = destino.buscarCasilleroLibre(tamano);
+        Casillero casillero = estrategia.elegirCasillero(destino, tamano);
         if (casillero != null) {
             casillero.depositar(codigoPaquete);
         }
