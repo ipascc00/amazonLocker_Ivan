@@ -389,63 +389,7 @@ solo los ejecuta y los apila, sin saber qué hacen.
 
 ### Diagrama de clases
 
-```mermaid
-classDiagram
-    class Comando {
-        <<interface>>
-        +ejecutar()
-        +getDescripcion() String
-    }
-    class ComandoDeshacible {
-        <<interface>>
-        +deshacer()
-        +rehacer()
-    }
-    class ConsolaOperador {
-        -pilaDeshacer: Deque~ComandoDeshacible~
-        -pilaRehacer: Deque~ComandoDeshacible~
-        -historial: List~String~
-        +ejecutar(Comando)
-        +deshacer()
-        +rehacer()
-        +puedeDeshacer() boolean
-        +puedeRehacer() boolean
-    }
-    class ComandoDepositar {
-        -centro: CentroReparto
-        -zona: ElementoLocker
-        -codigoPaquete: String
-        -tamano: Tamano
-        -casillero: Casillero
-    }
-    class ComandoRecoger {
-        -centro: CentroReparto
-        -zona: ElementoLocker
-        -codigoPaquete: String
-        -casillero: Casillero
-    }
-    class ComandoCambiarEstrategia {
-        -centro: CentroReparto
-        -nueva: EstrategiaAsignacion
-        -anterior: EstrategiaAsignacion
-    }
-    class ComandoMostrarEstado {
-        -zona: ElementoLocker
-        -salida: PrintStream
-    }
-    Comando <|-- ComandoDeshacible
-    ComandoDeshacible <|.. ComandoDepositar
-    ComandoDeshacible <|.. ComandoRecoger
-    ComandoDeshacible <|.. ComandoCambiarEstrategia
-    Comando <|.. ComandoMostrarEstado
-    ConsolaOperador o--> Comando
-    ComandoDepositar --> CentroReparto
-    ComandoRecoger --> CentroReparto
-    ComandoCambiarEstrategia --> CentroReparto
-    ComandoDepositar --> Casillero
-    ComandoRecoger --> Casillero
-    ComandoMostrarEstado --> ElementoLocker
-```
+![Diagrama de clases del patrón Command](etc/images/command.png)
 
 ### Roles
 
