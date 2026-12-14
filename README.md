@@ -14,6 +14,7 @@ tiene su paquete de código con tests unitarios.
 | 8 | [Observer](#observer)   | `amazonlocker.observer` |
 | 9 | [Strategy](#strategy)   | `amazonlocker.strategy` |
 | 10 | [Decorator](#decorator) | `amazonlocker.decorator` |
+| 11 | [Command](#command)     | `amazonlocker.command` |
 
 ```
 DirectorLocker + LockerBuilder  ──construye──▶  árbol Composite (Red > Taquilla > Columna > Casillero)
@@ -22,7 +23,9 @@ DirectorLocker + LockerBuilder  ──construye──▶  árbol Composite (Red 
                                                         ▲
 CentroReparto ──estrategia (Strategy)──elige casillero──┘
       ▲
-      └── Envio decorado (Decorator): seguro y aviso por SMS
+      ├── Envio decorado (Decorator): seguro y aviso por SMS
+      │
+ConsolaOperador ──ejecuta / deshace / rehace (Command)──▶ CentroReparto y Casillero
 ```
 
 Los diagramas de clases están en `etc/` (`.drawio`, editables con
@@ -369,6 +372,153 @@ sequenceDiagram
 
 ---
 
+## Command
+
+### Problema
+
+El operador del centro de reparto deposita paquetes, entrega paquetes a los
+clientes y cambia la estrategia de asignación. Si se equivoca (deposita un
+paquete que no era, entrega el paquete equivocado...) necesita **deshacer**
+la operación, y a veces **rehacer** lo que acaba de deshacer. Si la consola
+llamase directamente a `CentroReparto` y `Casillero`, tendría que saber cómo
+revertir cada operación y guardar a mano los datos necesarios.
+
+Con *Command*, cada operación es un objeto que sabe ejecutarse, deshacerse
+y rehacerse, y guarda el estado que necesita para ello. La consola (Invoker)
+solo los ejecuta y los apila, sin saber qué hacen.
+
+### Diagrama de clases
+
+```mermaid
+classDiagram
+    class Comando {
+        <<interface>>
+        +ejecutar()
+        +getDescripcion() String
+    }
+    class ComandoDeshacible {
+        <<interface>>
+        +deshacer()
+        +rehacer()
+    }
+    class ConsolaOperador {
+        -pilaDeshacer: Deque~ComandoDeshacible~
+        -pilaRehacer: Deque~ComandoDeshacible~
+        -historial: List~String~
+        +ejecutar(Comando)
+        +deshacer()
+        +rehacer()
+        +puedeDeshacer() boolean
+        +puedeRehacer() boolean
+    }
+    class ComandoDepositar {
+        -centro: CentroReparto
+        -zona: ElementoLocker
+        -codigoPaquete: String
+        -tamano: Tamano
+        -casillero: Casillero
+    }
+    class ComandoRecoger {
+        -centro: CentroReparto
+        -zona: ElementoLocker
+        -codigoPaquete: String
+        -casillero: Casillero
+    }
+    class ComandoCambiarEstrategia {
+        -centro: CentroReparto
+        -nueva: EstrategiaAsignacion
+        -anterior: EstrategiaAsignacion
+    }
+    class ComandoMostrarEstado {
+        -zona: ElementoLocker
+        -salida: PrintStream
+    }
+    Comando <|-- ComandoDeshacible
+    ComandoDeshacible <|.. ComandoDepositar
+    ComandoDeshacible <|.. ComandoRecoger
+    ComandoDeshacible <|.. ComandoCambiarEstrategia
+    Comando <|.. ComandoMostrarEstado
+    ConsolaOperador o--> Comando
+    ComandoDepositar --> CentroReparto
+    ComandoRecoger --> CentroReparto
+    ComandoCambiarEstrategia --> CentroReparto
+    ComandoDepositar --> Casillero
+    ComandoRecoger --> Casillero
+    ComandoMostrarEstado --> ElementoLocker
+```
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **Command** | `Comando` (interfaz) y `ComandoDeshacible` (añade `deshacer()` y `rehacer()`) |
+| **ConcreteCommand** | `ComandoDepositar`, `ComandoRecoger`, `ComandoCambiarEstrategia` y `ComandoMostrarEstado` |
+| **Invoker** | `ConsolaOperador` |
+| **Receiver** | `CentroReparto`, `Casillero` y `ElementoLocker` |
+| **Client** | `Main` (crea los comandos y les asigna su receptor) |
+
+### Comandos
+
+| Comando | ¿Tonto? | Undo | Redo | Estado que guarda |
+|---|:-:|:-:|:-:|---|
+| `ComandoDepositar` | no | ✔ retira el paquete | ✔ lo deposita en el **mismo** casillero | casillero elegido |
+| `ComandoRecoger` | no | ✔ devuelve el paquete al casillero | ✔ lo retira otra vez | casillero de donde se recogió |
+| `ComandoCambiarEstrategia` | no | ✔ restaura la estrategia anterior | ✔ vuelve a poner la nueva | estrategia anterior |
+| `ComandoMostrarEstado` | **sí** | — | — | nada |
+
+### Decisiones
+
+- **Dos interfaces:** no todas las operaciones se pueden deshacer, así que
+  `deshacer()`/`rehacer()` van en `ComandoDeshacible`. La consola ejecuta
+  cualquier `Comando` pero solo apila los deshacibles.
+- **Comando tonto:** `ComandoMostrarEstado` solo delega en
+  `ElementoLocker.mostrar()`; no guarda estado porque no cambia nada.
+- **Qué se guarda para el undo:** solo lo imprescindible. `ComandoDepositar`
+  no sabe de antemano dónde irá el paquete (lo decide la estrategia), así
+  que guarda el casillero que devuelve el centro al ejecutar.
+- **Redo distinto de ejecutar:** rehacer un depósito no vuelve a llamar al
+  centro, porque si entretanto ha cambiado la estrategia elegiría otro
+  casillero. Rehacer debe dejar exactamente el estado que dejó `ejecutar()`.
+- **N niveles de undo/redo:** la consola usa dos pilas. Ejecutar un comando
+  nuevo vacía la de rehacer.
+- **Operaciones fallidas:** si `ejecutar()`, `deshacer()` o `rehacer()` lanzan
+  una excepción (no hay hueco, el paquete ya no está...), las pilas no
+  cambian, así que el historial sigue siendo coherente.
+- **Observer sigue funcionando:** los comandos usan `depositar()` y
+  `retirar()` del casillero, así que deshacer y rehacer también avisan a las
+  luces y pantallas.
+
+### Diagrama de secuencia: depositar, deshacer y rehacer
+
+```mermaid
+sequenceDiagram
+    participant Cl as Cliente (Main)
+    participant Co as ConsolaOperador
+    participant D as ComandoDepositar
+    participant CR as CentroReparto
+    participant C as Casillero T9-C1
+
+    Cl->>D: new ComandoDepositar(centro, zona, "PKG-200", GRANDE)
+    Cl->>Co: ejecutar(D)
+    Co->>D: ejecutar()
+    D->>CR: asignarPaquete(zona, "PKG-200", GRANDE)
+    CR->>C: depositar("PKG-200")
+    CR-->>D: T9-C1 (se guarda para undo/redo)
+    Note over Co: pilaDeshacer.push(D)<br/>pilaRehacer.clear()
+
+    Cl->>Co: deshacer()
+    Co->>D: deshacer()
+    D->>C: retirar()
+    Note over Co: pilaDeshacer.pop() → pilaRehacer.push(D)
+
+    Cl->>Co: rehacer()
+    Co->>D: rehacer()
+    D->>C: depositar("PKG-200")
+    Note over Co: pilaRehacer.pop() → pilaDeshacer.push(D)
+```
+
+---
+
 ## Estructura
 
 ```
@@ -380,6 +530,7 @@ src/main/java/amazonlocker/
 ├── observer/              Subject, Observer y observadores concretos
 ├── strategy/              EstrategiaAsignacion y estrategias concretas
 ├── decorator/             Envio, EnvioBasico y decoradores
+├── command/               Comando, comandos concretos y ConsolaOperador (Invoker)
 └── Main.java              demo de todos los patrones juntos
 src/test/java/amazonlocker/   tests JUnit 5
 ```

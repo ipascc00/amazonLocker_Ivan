@@ -3,6 +3,11 @@ package amazonlocker;
 import amazonlocker.builder.ArbolLockerBuilder;
 import amazonlocker.builder.DirectorLocker;
 import amazonlocker.builder.PlanoLockerBuilder;
+import amazonlocker.command.ComandoCambiarEstrategia;
+import amazonlocker.command.ComandoDepositar;
+import amazonlocker.command.ComandoMostrarEstado;
+import amazonlocker.command.ComandoRecoger;
+import amazonlocker.command.ConsolaOperador;
 import amazonlocker.composite.Casillero;
 import amazonlocker.composite.CentroReparto;
 import amazonlocker.composite.ElementoLocker;
@@ -21,7 +26,7 @@ import amazonlocker.strategy.EstrategiaAsignacion;
 
 /**
  * Demostración de los patrones Builder + Composite + Observer + Strategy
- * + Decorator aplicados a Amazon Locker.
+ * + Decorator + Command aplicados a Amazon Locker.
  */
 public class Main {
 
@@ -111,5 +116,36 @@ public class Main {
         System.out.println("\nEl centro asigna el envío decorado sin saber qué extras lleva:");
         Casillero destino = reparto.asignarPaquete(ponferrada, conSms);
         System.out.println("   " + conSms.generarSms(destino.getRuta()));
+
+        // ---- Command: operaciones como objetos, con deshacer y rehacer ----
+        System.out.println("\n===== COMMAND =====");
+        ArbolLockerBuilder tercera = new ArbolLockerBuilder();
+        new DirectorLocker(tercera).construirTaquillaEstandar("T9", "Astorga");
+        ElementoLocker astorga = tercera.getResultado();
+        CentroReparto centroAstorga = new CentroReparto();
+        ConsolaOperador consola = new ConsolaOperador();
+
+        ComandoDepositar dep1 = new ComandoDepositar(centroAstorga, astorga, "PKG-200", Tamano.GRANDE);
+        ComandoDepositar dep2 = new ComandoDepositar(centroAstorga, astorga, "PKG-201", Tamano.PEQUENO);
+        consola.ejecutar(dep1);
+        consola.ejecutar(dep2);
+        consola.ejecutar(new ComandoRecoger(centroAstorga, astorga, "PKG-200"));
+        consola.ejecutar(new ComandoCambiarEstrategia(centroAstorga, new AsignacionEquilibrada()));
+        consola.ejecutar(new ComandoMostrarEstado(astorga));   // comando tonto: no entra en el historial
+
+        System.out.println("\nDeshacer x2 (cambio de estrategia y recogida de PKG-200):");
+        consola.deshacer();
+        consola.deshacer();
+        System.out.println("   estrategia: " + centroAstorga.getEstrategia().getNombre()
+                + ", PKG-200 en " + dep1.getCasillero().getId() + ": " + dep1.getCasillero().getPaquete());
+
+        System.out.println("Rehacer x1 (se vuelve a recoger PKG-200):");
+        consola.rehacer();
+        System.out.println("   " + dep1.getCasillero().getId() + " libre: " + dep1.getCasillero().estaLibre());
+
+        System.out.println("\nHistorial de la consola:");
+        for (String linea : consola.getHistorial()) {
+            System.out.println("   " + linea);
+        }
     }
 }
