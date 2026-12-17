@@ -10,9 +10,9 @@ tiene su paquete de código con tests unitarios.
 | Tema | Patrón | Paquete |
 |------|--------|---------|
 | 4 | [Composite](#composite) | `amazonlocker.composite` |
-| 6 | [Factory Method](#factory-method) | `amazonlocker.factorymethod` |
-| 6 | [Abstract Factory](#abstract-factory) | `amazonlocker.abstractfactory` |
-| 6 | [Singleton](#singleton) | `amazonlocker.abstractfactory` (las fábricas concretas) |
+|  | [Factory Method](#factory-method) | `amazonlocker.factorymethod` |
+|  | [Abstract Factory](#abstract-factory) | `amazonlocker.abstractfactory` |
+|  | [Singleton](#singleton) | `amazonlocker.abstractfactory` (las fábricas concretas) |
 | 7 | [Builder](#builder)     | `amazonlocker.builder` |
 | 8 | [Observer](#observer)   | `amazonlocker.observer` |
 | 9 | [Strategy](#strategy)   | `amazonlocker.strategy` |
