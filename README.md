@@ -7,17 +7,17 @@ Cada semana se aplica un patrón de diseño a la temática de los
 autoservicio donde el cliente recoge su pedido tecleando un código. Cada patrón
 tiene su paquete de código con tests unitarios.
 
-| Tema | Patrón | Paquete |
-|------|--------|---------|
-| 4 | [Composite](#composite) | `amazonlocker.composite` |
-|  | [Factory Method](#factory-method) | `amazonlocker.factorymethod` |
-|  | [Abstract Factory](#abstract-factory) | `amazonlocker.abstractfactory` |
-|  | [Singleton](#singleton) | `amazonlocker.abstractfactory` (las fábricas concretas) |
-| 7 | [Builder](#builder)     | `amazonlocker.builder` |
-| 8 | [Observer](#observer)   | `amazonlocker.observer` |
-| 9 | [Strategy](#strategy)   | `amazonlocker.strategy` |
-| 10 | [Decorator](#decorator) | `amazonlocker.decorator` |
-| 11 | [Command](#command)     | `amazonlocker.command` |
+| Patrón | Paquete |
+|--------|---------|
+| [Composite](#composite) | `amazonlocker.composite` |
+| [Factory Method](#factory-method) | `amazonlocker.factorymethod` |
+| [Abstract Factory](#abstract-factory) | `amazonlocker.abstractfactory` |
+| [Singleton](#singleton) | `amazonlocker.abstractfactory` (las fábricas concretas) |
+| [Builder](#builder)     | `amazonlocker.builder` |
+| [Observer](#observer)   | `amazonlocker.observer` |
+| [Strategy](#strategy)   | `amazonlocker.strategy` |
+| [Decorator](#decorator) | `amazonlocker.decorator` |
+| [Command](#command)     | `amazonlocker.command` |
 
 ```
 FabricaLocker (Abstract Factory, Singleton) ──crea las piezas──┐
@@ -472,7 +472,7 @@ sequenceDiagram
 
 ## Patrones creacionales
 
-Los tres patrones del tema esconden **cómo se crean** los objetos: el código
+Los tres patrones creacionales esconden **cómo se crean** los objetos: el código
 que los usa ya no hace `new` de clases concretas. No son excluyentes, y aquí
 se combinan: cada método de creación de la Abstract Factory es un factory
 method, y las fábricas concretas son Singleton.
