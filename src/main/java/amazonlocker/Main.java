@@ -1,5 +1,8 @@
 package amazonlocker;
 
+import amazonlocker.abstractfactory.FabricaLocker;
+import amazonlocker.abstractfactory.FabricaLockerEstandar;
+import amazonlocker.abstractfactory.FabricaLockerRefrigerada;
 import amazonlocker.builder.ArbolLockerBuilder;
 import amazonlocker.builder.DirectorLocker;
 import amazonlocker.builder.PlanoLockerBuilder;
@@ -19,6 +22,9 @@ import amazonlocker.decorator.AvisoSmsDecorator;
 import amazonlocker.decorator.Envio;
 import amazonlocker.decorator.EnvioBasico;
 import amazonlocker.decorator.SeguroDecorator;
+import amazonlocker.factorymethod.ServicioEnvio;
+import amazonlocker.factorymethod.ServicioEnvioEstandar;
+import amazonlocker.factorymethod.ServicioEnvioPremium;
 import amazonlocker.observer.PantallaTaquilla;
 import amazonlocker.strategy.AsignacionEquilibrada;
 import amazonlocker.strategy.AsignacionPrimerLibre;
@@ -26,7 +32,8 @@ import amazonlocker.strategy.EstrategiaAsignacion;
 
 /**
  * Demostración de los patrones Builder + Composite + Observer + Strategy
- * + Decorator + Command aplicados a Amazon Locker.
+ * + Decorator + Command + Factory Method + Abstract Factory + Singleton
+ * aplicados a Amazon Locker.
  */
 public class Main {
 
@@ -146,6 +153,41 @@ public class Main {
         System.out.println("\nHistorial de la consola:");
         for (String linea : consola.getHistorial()) {
             System.out.println("   " + linea);
+        }
+
+        // ---- Abstract Factory + Singleton: familias de piezas del locker ----
+        System.out.println("\n===== ABSTRACT FACTORY + SINGLETON =====");
+        FabricaLocker fria = FabricaLocker.getInstance(FabricaLocker.REFRIGERADA);
+        System.out.println("getInstance(\"REFRIGERADA\") == FabricaLockerRefrigerada.getInstance(): "
+                + (fria == FabricaLockerRefrigerada.getInstance()));
+        System.out.println("FabricaLockerEstandar.getInstance() dos veces, ¿misma instancia?: "
+                + (FabricaLockerEstandar.getInstance() == FabricaLockerEstandar.getInstance()));
+
+        System.out.println("\nEl mismo Director con un ArbolLockerBuilder que usa la fábrica " + fria.getNombre() + ":");
+        ArbolLockerBuilder builderFresh = new ArbolLockerBuilder(fria);
+        new DirectorLocker(builderFresh).construirTaquillaEstandar("F1", "Mercado del Conde Luna");
+        ElementoLocker fresh = builderFresh.getResultado();
+        System.out.println(fresh.mostrar());
+
+        System.out.println("Intentar meter un casillero estándar en una columna refrigerada:");
+        try {
+            fresh.getHijo(0).add(FabricaLockerEstandar.getInstance().crearCasillero("F1-A5", Tamano.PEQUENO));
+        } catch (IllegalArgumentException e) {
+            System.out.println("   rechazado: " + e.getMessage());
+        }
+
+        // ---- Factory Method: cada servicio decide qué envío crea ----
+        System.out.println("\n===== FACTORY METHOD =====");
+        CentroReparto centroFresh = new CentroReparto();
+        ServicioEnvio[] servicios = {
+                new ServicioEnvioEstandar(centroFresh), new ServicioEnvioPremium(centroFresh, "600123456")
+        };
+        int k = 1;
+        for (ServicioEnvio servicio : servicios) {
+            Envio creado = servicio.enviar(fresh, "FRESH-" + k++, Tamano.MEDIANO);
+            System.out.printf("Servicio %-9s -> %-55s %5.2f €  en %s%n", servicio.getNombre(),
+                    creado.getDescripcion(), creado.getCoste(),
+                    centroFresh.localizarPaquete(fresh, creado.getCodigo()).getRuta());
         }
     }
 }

@@ -10,6 +10,9 @@ tiene su paquete de código con tests unitarios.
 | Tema | Patrón | Paquete |
 |------|--------|---------|
 | 4 | [Composite](#composite) | `amazonlocker.composite` |
+| 6 | [Factory Method](#factory-method) | `amazonlocker.factorymethod` |
+| 6 | [Abstract Factory](#abstract-factory) | `amazonlocker.abstractfactory` |
+| 6 | [Singleton](#singleton) | `amazonlocker.abstractfactory` (las fábricas concretas) |
 | 7 | [Builder](#builder)     | `amazonlocker.builder` |
 | 8 | [Observer](#observer)   | `amazonlocker.observer` |
 | 9 | [Strategy](#strategy)   | `amazonlocker.strategy` |
@@ -17,6 +20,8 @@ tiene su paquete de código con tests unitarios.
 | 11 | [Command](#command)     | `amazonlocker.command` |
 
 ```
+FabricaLocker (Abstract Factory, Singleton) ──crea las piezas──┐
+                                                               ▼
 DirectorLocker + LockerBuilder  ──construye──▶  árbol Composite (Red > Taquilla > Columna > Casillero)
                                                         │
                                   Observer ◀──avisa─────┘
@@ -26,6 +31,8 @@ CentroReparto ──estrategia (Strategy)──elige casillero──┘
       ├── Envio decorado (Decorator): seguro y aviso por SMS
       │
 ConsolaOperador ──ejecuta / deshace / rehace (Command)──▶ CentroReparto y Casillero
+
+ServicioEnvio ──crearEnvio() (Factory Method)──▶ Envio (básico o decorado) ──▶ CentroReparto
 ```
 
 Los diagramas de clases están en `etc/` (`.drawio`, editables con
@@ -463,6 +470,184 @@ sequenceDiagram
 
 ---
 
+## Patrones creacionales (Tema 6)
+
+Los tres patrones del tema esconden **cómo se crean** los objetos: el código
+que los usa ya no hace `new` de clases concretas. No son excluyentes, y aquí
+se combinan: cada método de creación de la Abstract Factory es un factory
+method, y las fábricas concretas son Singleton.
+
+## Factory Method
+
+### Problema
+
+Amazon ofrece dos servicios de envío a locker: el **estándar** (envío básico)
+y el **premium** (con seguro y aviso por SMS incluidos). Enviar un paquete
+siempre es lo mismo: crear el envío y pedir al centro de reparto un casillero
+para él. Lo único que cambia es **qué envío se crea**.
+
+Con *Factory Method*, `ServicioEnvio` implementa el proceso (`enviar()`) y
+deja a sus subclases la decisión de qué clase de `Envio` instanciar,
+redefiniendo el método factoría `crearEnvio()`. Para añadir un servicio nuevo
+basta con una subclase; `enviar()` no cambia.
+
+### Diagrama de clases
+
+![Diagrama de clases del patrón Factory Method](etc/images/factorymethod.png)
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **Product** | `Envio` (interfaz del patrón Decorator) |
+| **ConcreteProduct** | `EnvioBasico`, y el envío decorado `AvisoSmsDecorator(SeguroDecorator(EnvioBasico))` |
+| **Creator** | `ServicioEnvio` (abstracta): `enviar()` es el *anOperation()* que llama a `crearEnvio()` |
+| **ConcreteCreator** | `ServicioEnvioEstandar` y `ServicioEnvioPremium` |
+
+### Decisiones
+
+- **Creator abstracto:** `crearEnvio()` no tiene implementación por defecto,
+  así cada servicio tiene que decidir qué envío crea.
+- **Método factoría `protected`:** el cliente no crea envíos sueltos, solo
+  llama a `enviar()`. Los tests están en el mismo paquete y sí pueden llamarlo.
+- **Combinado con Decorator:** el servicio premium monta la cadena de
+  decoradores dentro del método factoría, y ni el Creator ni el centro de
+  reparto saben que el envío va decorado.
+- **Datos del ConcreteCreator:** el teléfono del premium se pasa al
+  constructor (y se valida ahí), porque la firma de `crearEnvio()` es igual
+  para todos los servicios.
+
+### Diagrama de secuencia: envío premium
+
+```mermaid
+sequenceDiagram
+    participant Cl as Cliente
+    participant S as ServicioEnvioPremium
+    participant CR as CentroReparto
+    participant C as Casillero F1-B2
+
+    Cl->>S: enviar(zona, "FRESH-2", MEDIANO)
+    S->>S: crearEnvio("FRESH-2", MEDIANO)
+    Note over S: new AvisoSmsDecorator(<br/>new SeguroDecorator(<br/>new EnvioBasico(...)))
+    S->>CR: asignarPaquete(zona, envio)
+    CR->>C: depositar("FRESH-2")
+    CR-->>S: F1-B2
+    S-->>Cl: envio
+```
+
+---
+
+## Abstract Factory
+
+### Problema
+
+Además de las taquillas normales, Amazon instala **taquillas refrigeradas**
+para la compra de Amazon Fresh. Una taquilla refrigerada necesita columnas
+refrigeradas, y estas casilleros refrigerados: las piezas de una familia
+**están hechas para usarse juntas** y no se pueden mezclar con las de otra.
+
+El `ArbolLockerBuilder` hacía `new Taquilla`, `new Columna` y `new Casillero`,
+así que solo podía montar taquillas normales. Con *Abstract Factory*, el
+builder pide las piezas a una `FabricaLocker` y no conoce las clases
+concretas. Con la fábrica refrigerada, el mismo `DirectorLocker` monta una
+taquilla refrigerada sin cambiar nada.
+
+### Diagrama de clases
+
+![Diagrama de clases de los patrones Abstract Factory y Singleton](etc/images/abstractfactory.png)
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **AbstractFactory** | `FabricaLocker` (abstracta) |
+| **ConcreteFactory** | `FabricaLockerEstandar` y `FabricaLockerRefrigerada` |
+| **AbstractProduct** | `Taquilla`, `Columna` y `Casillero` |
+| **ConcreteProduct** | familia estándar: `Taquilla`, `Columna`, `Casillero`; familia refrigerada: `TaquillaRefrigerada`, `ColumnaRefrigerada`, `CasilleroRefrigerado` |
+| **Client** | `ArbolLockerBuilder` (Builder) |
+
+### Decisiones
+
+- **Productos abstractos que ya existían:** como en el ejemplo del laberinto
+  (`Room` → `MinedRoom`), los productos refrigerados heredan de las clases
+  del Composite, así el resto del sistema (centro de reparto, observadores,
+  comandos...) los trata igual que a los normales.
+- **Consistencia entre productos:** `TaquillaRefrigerada` solo admite
+  `ColumnaRefrigerada`, y esta solo `CasilleroRefrigerado` (con el `admite()`
+  del Composite). Si alguien mezcla familias a mano, se lanza
+  `IllegalArgumentException`.
+- **Un factory method por producto:** `crearTaquilla()`, `crearColumna()` y
+  `crearCasillero()`. No se usa un único `crear(tipo)` parametrizado, porque
+  obligaría a hacer *downcasting* y no sería seguro.
+- **La red no es parte de la familia:** una `RedLockers` puede mezclar
+  taquillas normales y refrigeradas, así que la sigue creando el builder.
+- **Compatible con lo anterior:** `new ArbolLockerBuilder()` usa la fábrica
+  estándar, así que el código y los tests existentes no cambian.
+
+### Diagrama de secuencia: montar una taquilla refrigerada
+
+```mermaid
+sequenceDiagram
+    participant Cl as Cliente
+    participant F as FabricaLockerRefrigerada
+    participant B as ArbolLockerBuilder
+    participant D as DirectorLocker
+
+    Cl->>F: FabricaLocker.getInstance("REFRIGERADA")
+    F-->>Cl: instancia única
+    Cl->>B: new ArbolLockerBuilder(fabrica)
+    Cl->>D: construirTaquillaEstandar("F1", "Mercado")
+    D->>B: buildTaquilla("F1", "Mercado")
+    B->>F: crearTaquilla("F1", "Mercado")
+    F-->>B: TaquillaRefrigerada
+    D->>B: buildColumna("F1-A")
+    B->>F: crearColumna("F1-A")
+    F-->>B: ColumnaRefrigerada
+    D->>B: buildCasillero("F1-A1", PEQUENO)
+    B->>F: crearCasillero("F1-A1", PEQUENO)
+    F-->>B: CasilleroRefrigerado
+    Note over D,B: ... resto de columnas y casilleros
+```
+
+---
+
+## Singleton
+
+### Problema
+
+Las fábricas no tienen estado: dos `FabricaLockerRefrigerada` harían
+exactamente lo mismo. No tiene sentido crear una nueva cada vez que se monta
+una taquilla, y todos los clientes deberían usar la misma desde un punto de
+acceso conocido.
+
+Con *Singleton*, cada fábrica concreta se encarga de crear su **única
+instancia** y ofrece un método estático `getInstance()` para obtenerla.
+
+### Roles
+
+| Rol | Clase |
+|---|---|
+| **Singleton** | `FabricaLockerEstandar` y `FabricaLockerRefrigerada` (campo estático `instancia` y método estático `getInstance()`) |
+
+El diagrama de clases es el de [Abstract Factory](#abstract-factory).
+
+### Decisiones
+
+- **Constructor privado:** nadie puede hacer `new FabricaLockerRefrigerada()`;
+  la única forma de obtenerla es `getInstance()`. Las clases son `final`.
+- **Inicialización perezosa:** la instancia se crea la primera vez que se
+  pide, como en el ejemplo de las transparencias.
+- **Una instancia por fábrica concreta:** en las transparencias,
+  `MazeFactory.getInstance(type)` guarda una sola instancia y el primer tipo
+  pedido se queda fijo para siempre. Aquí cada familia tiene su propio
+  Singleton, así se pueden usar las dos fábricas a la vez (una red con
+  taquillas normales y refrigeradas). `FabricaLocker.getInstance(tipo)` es
+  el punto de acceso por nombre: devuelve la instancia única del tipo pedido.
+- **Sin hilos:** el programa es secuencial, así que no hace falta
+  sincronizar `getInstance()`.
+
+---
+
 ## Estructura
 
 ```
@@ -470,6 +655,8 @@ pom.xml
 etc/                       diagramas UML (.drawio) y sus imágenes (etc/images)
 src/main/java/amazonlocker/
 ├── composite/             Composite (+ CentroReparto, Context del Strategy)
+├── factorymethod/         ServicioEnvio (Creator) y servicios estándar y premium
+├── abstractfactory/       FabricaLocker, fábricas Singleton y productos refrigerados
 ├── builder/               LockerBuilder, Director, ConcreteBuilders, PlanoInstalacion
 ├── observer/              Subject, Observer y observadores concretos
 ├── strategy/              EstrategiaAsignacion y estrategias concretas

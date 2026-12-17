@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2064" height="595" viewBox="0 0 2064 595" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs><marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L13,7 L1,13 z" fill="#fff" stroke="#000"/></marker><marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#000"/></marker><marker id="dia" viewBox="0 0 18 10" refX="1" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M1,5 L9,1 L17,5 L9,9 z" fill="#fff" stroke="#000"/></marker></defs>
+<polyline points="542,90 452,90" fill="none" stroke="#000" marker-end="url(#open)"/>
+<text x="436" y="85" font-size="10">1</text>
+<polyline points="172.0,284 172.0,244 749.0,244 749.0,163" fill="none" stroke="#000" marker-end="url(#tri)"/>
+<polyline points="568.0,284 568.0,244 749.0,244 749.0,163" fill="none" stroke="#000" marker-end="url(#tri)"/>
+<polyline points="1260.0,284 1260.0,244 1585.0,244 1585.0,194" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="1564.0,284 1564.0,244 1585.0,244 1585.0,194" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="1889.0,284 1889.0,244 1585.0,244 1585.0,194" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<polyline points="212.0,390 212.0,462 1230.0,462 1230.0,390" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="568.0,407 568.0,437 1290.0,437 1290.0,390" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="568.0,407 568.0,437 1564.0,437 1564.0,373" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="568.0,407 568.0,437 1889.0,437 1889.0,390" fill="none" stroke="#000" stroke-dasharray="6 4" marker-end="url(#open)"/>
+<polyline points="60,497 60,390" fill="none" stroke="#000" stroke-dasharray="2 3"/>
+<polyline points="404,497 404,407" fill="none" stroke="#000" stroke-dasharray="2 3"/>
+<polyline points="996,70 956,70" fill="none" stroke="#000" stroke-dasharray="2 3"/>
+<rect x="20" y="40" width="432" height="89" fill="#fff" stroke="#000"/>
+<text x="236.0" y="57" text-anchor="middle" font-size="12" font-weight="bold">CentroReparto</text>
+<line x1="20" y1="66" x2="452" y2="66" stroke="#000"/>
+<text x="26" y="78.5" font-size="11" xml:space="preserve">- estrategia: EstrategiaAsignacion</text>
+<line x1="20" y1="87" x2="452" y2="87" stroke="#000"/>
+<text x="26" y="103.5" font-size="11" xml:space="preserve">+ asignarPaquete(destino: ElementoLocker, envio: Envio): Casillero</text>
+<text x="26" y="120.5" font-size="11" xml:space="preserve">+ localizarPaquete(zona: ElementoLocker, codigo: String): Casillero</text>
+<rect x="542" y="40" width="414" height="123" fill="#fff" stroke="#000"/>
+<text x="749.0" y="57" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic">ServicioEnvio</text>
+<line x1="542" y1="66" x2="956" y2="66" stroke="#000"/>
+<text x="548" y="78.5" font-size="11" xml:space="preserve">- centro: CentroReparto</text>
+<line x1="542" y1="87" x2="956" y2="87" stroke="#000"/>
+<text x="548" y="103.5" font-size="11" xml:space="preserve"># ServicioEnvio(centro: CentroReparto)</text>
+<text x="548" y="120.5" font-size="11" xml:space="preserve">+ enviar(zona: ElementoLocker, codigo: String, t: Tamano): Envio</text>
+<text x="548" y="137.5" font-size="11" font-style="italic" xml:space="preserve"># crearEnvio(codigo: String, t: Tamano): Envio</text>
+<text x="548" y="154.5" font-size="11" font-style="italic" xml:space="preserve">+ getNombre(): String</text>
+<rect x="1494" y="40" width="182" height="154" fill="#fff" stroke="#000"/>
+<text x="1585.0" y="57" text-anchor="middle" font-size="11">«interface»</text>
+<text x="1585.0" y="71" text-anchor="middle" font-size="12" font-weight="bold" font-style="italic">Envio</text>
+<line x1="1494" y1="80" x2="1676" y2="80" stroke="#000"/>
+<line x1="1494" y1="101" x2="1676" y2="101" stroke="#000"/>
+<text x="1500" y="117.5" font-size="11" font-style="italic" xml:space="preserve">+ getCodigo(): String</text>
+<text x="1500" y="134.5" font-size="11" font-style="italic" xml:space="preserve">+ getTamano(): Tamano</text>
+<text x="1500" y="151.5" font-size="11" font-style="italic" xml:space="preserve">+ getDescripcion(): String</text>
+<text x="1500" y="168.5" font-size="11" font-style="italic" xml:space="preserve">+ getCoste(): double</text>
+<text x="1500" y="185.5" font-size="11" font-style="italic" xml:space="preserve">+ getDiasCustodia(): int</text>
+<rect x="20" y="284" width="304" height="106" fill="#fff" stroke="#000"/>
+<text x="172.0" y="301" text-anchor="middle" font-size="12" font-weight="bold">ServicioEnvioEstandar</text>
+<line x1="20" y1="310" x2="324" y2="310" stroke="#000"/>
+<line x1="20" y1="331" x2="324" y2="331" stroke="#000"/>
+<text x="26" y="347.5" font-size="11" xml:space="preserve">+ ServicioEnvioEstandar(centro: CentroReparto)</text>
+<text x="26" y="364.5" font-size="11" xml:space="preserve"># crearEnvio(codigo: String, t: Tamano): Envio</text>
+<text x="26" y="381.5" font-size="11" xml:space="preserve">+ getNombre(): String</text>
+<rect x="364" y="284" width="408" height="123" fill="#fff" stroke="#000"/>
+<text x="568.0" y="301" text-anchor="middle" font-size="12" font-weight="bold">ServicioEnvioPremium</text>
+<line x1="364" y1="310" x2="772" y2="310" stroke="#000"/>
+<text x="370" y="322.5" font-size="11" text-decoration="underline" xml:space="preserve">+ VALOR_ASEGURADO: double = 100</text>
+<text x="370" y="339.5" font-size="11" xml:space="preserve">- telefono: String</text>
+<line x1="364" y1="348" x2="772" y2="348" stroke="#000"/>
+<text x="370" y="364.5" font-size="11" xml:space="preserve">+ ServicioEnvioPremium(centro: CentroReparto, telefono: String)</text>
+<text x="370" y="381.5" font-size="11" xml:space="preserve"># crearEnvio(codigo: String, t: Tamano): Envio</text>
+<text x="370" y="398.5" font-size="11" xml:space="preserve">+ getNombre(): String</text>
+<rect x="1126" y="284" width="268" height="106" fill="#fff" stroke="#000"/>
+<text x="1260.0" y="301" text-anchor="middle" font-size="12" font-weight="bold">EnvioBasico</text>
+<line x1="1126" y1="310" x2="1394" y2="310" stroke="#000"/>
+<text x="1132" y="322.5" font-size="11" xml:space="preserve">- codigo: String</text>
+<text x="1132" y="339.5" font-size="11" xml:space="preserve">- tamano: Tamano</text>
+<line x1="1126" y1="348" x2="1394" y2="348" stroke="#000"/>
+<text x="1132" y="364.5" font-size="11" xml:space="preserve">+ EnvioBasico(codigo: String, t: Tamano)</text>
+<text x="1132" y="381.5" font-size="11" xml:space="preserve">+ getCoste(): double</text>
+<rect x="1424" y="284" width="280" height="89" fill="#fff" stroke="#000"/>
+<text x="1564.0" y="301" text-anchor="middle" font-size="12" font-weight="bold">SeguroDecorator</text>
+<line x1="1424" y1="310" x2="1704" y2="310" stroke="#000"/>
+<text x="1430" y="322.5" font-size="11" xml:space="preserve">- valorDeclarado: double</text>
+<line x1="1424" y1="331" x2="1704" y2="331" stroke="#000"/>
+<text x="1430" y="347.5" font-size="11" xml:space="preserve">+ SeguroDecorator(e: Envio, valor: double)</text>
+<text x="1430" y="364.5" font-size="11" xml:space="preserve">+ getCoste(): double</text>
+<rect x="1734" y="284" width="310" height="106" fill="#fff" stroke="#000"/>
+<text x="1889.0" y="301" text-anchor="middle" font-size="12" font-weight="bold">AvisoSmsDecorator</text>
+<line x1="1734" y1="310" x2="2044" y2="310" stroke="#000"/>
+<text x="1740" y="322.5" font-size="11" xml:space="preserve">- telefono: String</text>
+<line x1="1734" y1="331" x2="2044" y2="331" stroke="#000"/>
+<text x="1740" y="347.5" font-size="11" xml:space="preserve">+ AvisoSmsDecorator(e: Envio, telefono: String)</text>
+<text x="1740" y="364.5" font-size="11" xml:space="preserve">+ getCoste(): double</text>
+<text x="1740" y="381.5" font-size="11" xml:space="preserve">+ generarSms(ruta: String): String</text>
+<path d="M996,40 L1312,40 L1326,54 L1326,118 L996,118 z M1312,40 L1312,54 L1326,54" fill="#fff" stroke="#000"/>
+<text x="1004" y="62" font-size="11" font-family="Courier New, monospace" xml:space="preserve">// enviar(zona, codigo, t)</text>
+<text x="1004" y="76" font-size="11" font-family="Courier New, monospace" xml:space="preserve">Envio envio = crearEnvio(codigo, t);</text>
+<text x="1004" y="90" font-size="11" font-family="Courier New, monospace" xml:space="preserve">centro.asignarPaquete(zona, envio);</text>
+<text x="1004" y="104" font-size="11" font-family="Courier New, monospace" xml:space="preserve">return envio;</text>
+<path d="M20,497 L306,497 L320,511 L320,547 L20,547 z M306,497 L306,511 L320,511" fill="#fff" stroke="#000"/>
+<text x="28" y="519" font-size="11" font-family="Courier New, monospace" xml:space="preserve">// ServicioEnvioEstandar</text>
+<text x="28" y="533" font-size="11" font-family="Courier New, monospace" xml:space="preserve">return new EnvioBasico(codigo, t);</text>
+<path d="M364,497 L710,497 L724,511 L724,575 L364,575 z M710,497 L710,511 L724,511" fill="#fff" stroke="#000"/>
+<text x="372" y="519" font-size="11" font-family="Courier New, monospace" xml:space="preserve">// ServicioEnvioPremium</text>
+<text x="372" y="533" font-size="11" font-family="Courier New, monospace" xml:space="preserve">Envio envio = new EnvioBasico(codigo, t);</text>
+<text x="372" y="547" font-size="11" font-family="Courier New, monospace" xml:space="preserve">envio = new SeguroDecorator(envio, VALOR_ASEGURADO);</text>
+<text x="372" y="561" font-size="11" font-family="Courier New, monospace" xml:space="preserve">return new AvisoSmsDecorator(envio, telefono);</text>
+</svg>
