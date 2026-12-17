@@ -470,7 +470,7 @@ sequenceDiagram
 
 ---
 
-## Patrones creacionales (Tema 6)
+## Patrones creacionales
 
 Los tres patrones del tema esconden **cómo se crean** los objetos: el código
 que los usa ya no hace `new` de clases concretas. No son excluyentes, y aquí
